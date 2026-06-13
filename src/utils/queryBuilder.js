@@ -40,8 +40,20 @@ export const buildQueries = (profile, selectedBoardIds) => {
   return queries.filter(Boolean)
 }
 
-export const buildLinkedInUrl = (profile) => {
-  const kw  = [profile.role, ...profile.skills].filter(Boolean).join(' ')
-  const loc  = { worldwide: 'Worldwide', us: 'United States', eu: 'Europe', india: 'India' }[profile.location] || ''
-  return `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(kw)}&location=${encodeURIComponent(loc)}&f_WT=2`
+export const buildNativeUrls = (profile, selectedBoardIds) => {
+  const kw  = encodeURIComponent([profile.role, ...profile.skills].filter(Boolean).join(' '))
+  const loc  = { worldwide: 'Worldwide', us: 'United States', eu: 'Europe', india: 'India' }[profile.location] || 'Remote'
+  const locE = encodeURIComponent(loc)
+  const links = []
+
+  if (selectedBoardIds.includes('linkedin'))
+    links.push({ id: 'linkedin', name: 'LinkedIn', url: `https://www.linkedin.com/jobs/search/?keywords=${kw}&location=${locE}&f_WT=2`, color: '#0A66C2' })
+
+  if (selectedBoardIds.includes('indeed'))
+    links.push({ id: 'indeed', name: 'Indeed', url: `https://www.indeed.com/jobs?q=${kw}&l=Remote&sc=0kf%3Aattr%28DSQF7%29%3B`, color: '#2557A7' })
+
+  if (selectedBoardIds.includes('glassdoor'))
+    links.push({ id: 'glassdoor', name: 'Glassdoor', url: `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${kw}&locT=N&locId=11047`, color: '#0CAA41' })
+
+  return links
 }

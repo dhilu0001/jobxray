@@ -1,17 +1,14 @@
 import { useState } from 'react'
-import { load, save } from '../utils/storage'
+import { load } from '../utils/storage'
 import { LS } from '../constants'
 
 export default function SetupOverlay({ onDone }) {
   const [apiKey, setApiKey] = useState(() => load(LS.API_KEY, ''))
-  const [cxId,   setCxId]   = useState(() => load(LS.CX_ID, ''))
-  const [err,    setErr]     = useState('')
+  const [err,    setErr]    = useState('')
 
   const submit = () => {
-    if (!apiKey.trim() || !cxId.trim()) { setErr('Both fields are required.'); return }
-    save(LS.API_KEY, apiKey.trim())
-    save(LS.CX_ID,   cxId.trim())
-    onDone(apiKey.trim(), cxId.trim())
+    if (!apiKey.trim()) { setErr('API key is required.'); return }
+    onDone(apiKey.trim())
   }
 
   return (
@@ -23,51 +20,47 @@ export default function SetupOverlay({ onDone }) {
         </div>
         <p className="setup-desc">
           X-Ray boolean search across Greenhouse, Lever, Wellfound and more.
-          Your keys stay in your browser only — never sent anywhere.
+          Your key stays in your browser only — never sent to any server.
         </p>
 
         <div className="step-list">
           <div className="step">
             <div className="step-num">1</div>
             <div className="step-body">
-              <strong>Get a Google API key</strong><br />
-              <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">
-                console.cloud.google.com →
+              <strong>Get a Tavily API key</strong><br />
+              <a href="https://app.tavily.com/" target="_blank" rel="noopener">
+                app.tavily.com →
               </a>{' '}
-              Create a key, then enable the <strong>Custom Search API</strong>.
+              Sign up free — <strong>1000 searches/month</strong> on the free tier.
             </div>
           </div>
           <div className="step">
             <div className="step-num">2</div>
             <div className="step-body">
-              <strong>Create a Search Engine</strong><br />
-              <a href="https://programmablesearchengine.google.com/" target="_blank" rel="noopener">
-                programmablesearchengine.google.com →
-              </a>{' '}
-              Set it to search <strong>the entire web</strong>. Copy your CX ID.
+              <strong>Paste your key below</strong><br />
+              It's saved to your browser only. You can update it anytime.
             </div>
           </div>
         </div>
 
         <div className="setup-fields">
           <div className="field-grp">
-            <span className="field-lbl">Google API Key</span>
-            <input className="f-input" type="password" placeholder="AIza…"
-              value={apiKey} onChange={e => { setApiKey(e.target.value); setErr('') }} />
-          </div>
-          <div className="field-grp">
-            <span className="field-lbl">Search Engine ID (cx)</span>
-            <input className="f-input" placeholder="abc123…"
-              value={cxId}
-              onChange={e => { setCxId(e.target.value); setErr('') }}
+            <span className="field-lbl">Tavily API Key</span>
+            <input
+              className="f-input"
+              type="password"
+              placeholder="tvly-…"
+              value={apiKey}
+              onChange={e => { setApiKey(e.target.value); setErr('') }}
               onKeyDown={e => e.key === 'Enter' && submit()}
+              autoFocus
             />
           </div>
 
           {err && <div className="setup-error">{err}</div>}
 
           <button className="search-btn" onClick={submit}>Get started →</button>
-          <button className="setup-demo" onClick={() => onDone('DEMO', 'DEMO')}>
+          <button className="setup-demo" onClick={() => onDone('DEMO')}>
             Try with demo results first
           </button>
         </div>

@@ -20,14 +20,14 @@ const SEG_LEVELS = [
   ['staff',  'Staff'],
 ]
 
-export default function Sidebar({ profile, setProfile, boards, setBoards, onSearch, loading, hasKey, onOpenSetup, quota, theme, onThemeToggle }) {
+export default function Sidebar({ profile, setProfile, boards, setBoards, onSearch, loading, hasKey, onOpenSetup, quota, quotaLimit, theme, onThemeToggle }) {
   const [adv, setAdv] = useState(false)
   const set = (k, v) => setProfile(p => ({ ...p, [k]: v }))
 
   return (
     <aside className="sidebar">
       <div className="sb-brand">
-        <div className="sb-mark">X</div>
+        <div className="sb-mark">j</div>
         <span className="sb-wordmark">jobxray<span>.</span></span>
         <div style={{ flex: 1 }} />
         <button className="icon-btn" onClick={onThemeToggle} title="Toggle theme">
@@ -57,6 +57,21 @@ export default function Sidebar({ profile, setProfile, boards, setBoards, onSear
             {[['any', 'Any'], ['contract', 'Contract'], ['fulltime', 'Full-time']].map(([v, l]) => (
               <button key={v} className={`seg-btn${profile.jobType === v ? ' on' : ''}`}
                 onClick={() => set('jobType', v)}>{l}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="sb-section">
+          <span className="sb-label">Posted</span>
+          <div className="seg">
+            {[
+              [1,   'Today'],
+              [7,   'Week'],
+              [30,  'Month'],
+              [null,'Any'],
+            ].map(([v, l]) => (
+              <button key={String(v)} className={`seg-btn${profile.freshness === v ? ' on' : ''}`}
+                onClick={() => set('freshness', v)}>{l}</button>
             ))}
           </div>
         </div>
@@ -122,10 +137,10 @@ export default function Sidebar({ profile, setProfile, boards, setBoards, onSear
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6M15.5 7.5l-2 2M16 2l-1.5 1.5 2 2L18 4l-2-2z" />
           </svg>
-          {hasKey && hasKey !== 'DEMO' ? 'API key configured ✓' : hasKey === 'DEMO' ? 'Demo mode — add key' : 'Configure API key…'}
+          {hasKey ? 'Tavily key configured ✓' : 'Configure API key…'}
         </button>
 
-        <QuotaBar used={quota} />
+        <QuotaBar used={quota} limit={quotaLimit} />
 
         <button className="search-btn" onClick={onSearch} disabled={loading}>
           {loading ? (
