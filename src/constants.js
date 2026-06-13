@@ -2,8 +2,8 @@ export const BOARDS = [
   { id: 'greenhouse', name: 'Greenhouse', site: 'boards.greenhouse.io',  color: '#17AA00' },
   { id: 'lever',      name: 'Lever',      site: 'jobs.lever.co',         color: '#6E4AF6' },
   { id: 'wellfound',  name: 'Wellfound',  site: 'wellfound.com',         color: '#5A23E8' },
-  { id: 'indeed',     name: 'Indeed',     site: 'indeed.com',            color: '#2557A7' },
-  { id: 'glassdoor',  name: 'Glassdoor',  site: 'glassdoor.com',         color: '#0CAA41' },
+  { id: 'indeed',     name: 'Indeed',     site: 'indeed.com',            color: '#2557A7',  urlOnly: true },
+  { id: 'glassdoor',  name: 'Glassdoor',  site: 'glassdoor.com',         color: '#0CAA41',  urlOnly: true },
   { id: 'workday',    name: 'Workday',    site: 'myworkdayjobs.com',     color: '#F85E15' },
   { id: 'linkedin',   name: 'LinkedIn',   site: 'linkedin.com/jobs',     color: '#0A66C2', urlOnly: true },
   { id: 'remoteok',   name: 'RemoteOK',   site: 'remoteok.com',          color: '#000000', rss: true },
@@ -56,6 +56,7 @@ export const DEFAULT_PROFILE = {
   role: '', skills: [], jobType: 'contract',
   location: 'worldwide', level: 'senior',
   visa: false, relocation: false, keywords: '', exclude: '',
+  freshness: 7,
 }
 
 export const DEMO_RESULTS = [

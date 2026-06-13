@@ -1,5 +1,5 @@
-export default function QuotaBar({ used }) {
-  const pct = Math.min((used / 100) * 100, 100)
+export default function QuotaBar({ used, limit = 1000 }) {
+  const pct = Math.min((used / limit) * 100, 100)
   const cls  = pct >= 90 ? 'danger' : pct >= 70 ? 'warn' : ''
 
   return (
@@ -7,7 +7,7 @@ export default function QuotaBar({ used }) {
       <div className="quota-track">
         <div className={`quota-fill ${cls}`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="quota-text">{used}/100 today</span>
+      <span className="quota-text">{used} / {limit.toLocaleString()} this month</span>
     </div>
   )
 }

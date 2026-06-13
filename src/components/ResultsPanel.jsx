@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import JobCard from './JobCard'
-import { buildLinkedInUrl } from '../utils/queryBuilder'
+import { buildNativeUrls } from '../utils/queryBuilder'
 import { BOARDS } from '../constants'
 
 function SkeletonCard({ delay = 0 }) {
@@ -19,28 +19,35 @@ function SkeletonCard({ delay = 0 }) {
 }
 
 const TABS = [
-  ['all', 'All'],
-  ['saved', 'Saved'],
-  ['applied', 'Applied'],
+  ['all',          'All'],
+  ['saved',        'Saved'],
+  ['applied',      'Applied'],
   ['interviewing', 'Interviewing'],
+  ['viewed',       'Viewed'],
 ]
 
-export default function ResultsPanel({ results, loading, error, meta, statuses, onStatusChange, onMore, hasMore, moreLoading, onDemo, profile, boards }) {
+export default function ResultsPanel({ results, loading, error, meta, statuses, onStatusChange, onPrev, onNext, moreLoading, noMore, page, totalPages, onDemo, profile, boards, totalCount }) {
   const [tab, setTab] = useState('all')
 
-  const showLinkedIn = boards?.some(id => BOARDS.find(b => b.id === id && b.urlOnly))
+  const nativeLinks = buildNativeUrls(profile || {}, boards || [])
 
   const counts = useMemo(() => ({
     saved:        (results || []).filter(r => statuses[r.link] === 'saved').length,
     applied:      (results || []).filter(r => statuses[r.link] === 'applied').length,
+    viewed:       (results || []).filter(r => statuses[r.link] === 'viewed').length,
     interviewing: (results || []).filter(r => statuses[r.link] === 'interviewing').length,
+    gone:         (results || []).filter(r => statuses[r.link] === 'gone').length,
   }), [results, statuses])
+
+  const visible = useMemo(() =>
+    (results || []).filter(r => statuses[r.link] !== 'gone')
+  , [results, statuses])
 
   const filtered = useMemo(() => {
     if (!results) return null
-    if (tab === 'all') return results
-    return results.filter(r => statuses[r.link] === tab)
-  }, [results, tab, statuses])
+    if (tab === 'all') return visible
+    return visible.filter(r => statuses[r.link] === tab)
+  }, [results, tab, statuses, visible])
 
   if (loading) return (
     <main className="results-panel">
@@ -84,26 +91,26 @@ export default function ResultsPanel({ results, loading, error, meta, statuses, 
   return (
     <main className="results-panel">
       <div className="results-meta">
-        <span className="results-count">{results.length} result{results.length !== 1 ? 's' : ''}</span>
+        <span className="results-count">{totalCount} result{totalCount !== 1 ? 's' : ''}</span>
         {meta?.time && <span className="results-time">· {meta.time}</span>}
         <div style={{ flex: 1 }} />
         {meta?.query && <span className="query-pill" title={meta.query}>{meta.query}</span>}
       </div>
 
-      {showLinkedIn && (
-        <div style={{ marginBottom: 14 }}>
-          <a href={buildLinkedInUrl(profile)} target="_blank" rel="noopener" className="linkedin-link">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="#0A66C2">
-              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-            </svg>
-            Search LinkedIn jobs →
-          </a>
+      {nativeLinks.length > 0 && (
+        <div className="native-links">
+          {nativeLinks.map(l => (
+            <a key={l.id} href={l.url} target="_blank" rel="noopener" className="native-link"
+              style={{ '--nl-color': l.color }}>
+              {l.name} →
+            </a>
+          ))}
         </div>
       )}
 
       <div className="filter-tabs">
         {TABS.map(([v, l]) => {
-          const count = v === 'all' ? results.length : counts[v]
+          const count = v === 'all' ? visible.length : counts[v]
           return (
             <button key={v} className={`filter-tab${tab === v ? ' on' : ''}`} onClick={() => setTab(v)}>
               {l}{count > 0 && <span className="cnt">{count}</span>}
@@ -117,6 +124,7 @@ export default function ResultsPanel({ results, loading, error, meta, statuses, 
           <JobCard key={item.link + i} item={item} idx={i}
             status={statuses[item.link] || null}
             onStatusChange={onStatusChange}
+            onDismiss={() => onStatusChange(item.link, 'gone')}
           />
         ))}
         {filtered?.length === 0 && (
@@ -124,13 +132,13 @@ export default function ResultsPanel({ results, loading, error, meta, statuses, 
         )}
       </div>
 
-      {hasMore && (
-        <div className="load-more">
-          <button className="more-btn" onClick={onMore} disabled={moreLoading}>
-            {moreLoading ? 'Loading…' : 'Load more results'}
-          </button>
-        </div>
-      )}
+      <div className="pagination">
+        <button className="pg-btn" onClick={onPrev} disabled={page === 0}>← Prev</button>
+        {noMore && <span className="pg-end">No more results</span>}
+        <button className="pg-btn" onClick={onNext} disabled={moreLoading || noMore}>
+          {moreLoading ? 'Loading…' : 'Next →'}
+        </button>
+      </div>
     </main>
   )
 }
